@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멍멍 뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffd23f;--ink:#1d1a16;--card:#fff;--accent:#e8503a;--soft:#fff3c4;--line:#1d1a16}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,select{font-family:"Jua","Gowun Dodum",sans-serif}
+button,select{font-size:17px;color:var(--ink);border:2px solid var(--line);border-radius:14px;min-height:48px;padding:0 18px;background:var(--card);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1100px;margin:0 auto;padding:28px 16px 8px;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0;font-weight:400}
+header p{margin:6px 0 0}
+#favCount{font-family:"Jua";font-size:18px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 16px}
+</style>
+<header>
+  <div>
+    <h1>멍멍 뽑기</h1>
+    <p>버튼을 누를 때마다 새로운 강아지가 나와요.</p>
+  </div>
+  <span id="favCount">♥ 0</span>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:8px 16px 32px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 18px}
+#draw{background:var(--accent);color:#fff;border-color:var(--line);font-size:20px;padding:0 28px;box-shadow:4px 4px 0 var(--line);transition:transform .1s,box-shadow .1s}
+#draw:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line)}
+#draw:disabled{opacity:.6;cursor:wait}
+.seg{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;min-width:52px;padding:0 12px}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#breed{max-width:100%;flex:1 1 200px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+#grid.one{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}
+.dog{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:6px 6px 0 var(--line);display:flex;flex-direction:column;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.dog .ph{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center}
+.dog img{width:100%;height:100%;object-fit:cover;display:block}
+.dog .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 12px}
+.dog .name{font-family:"Jua";font-size:20px}
+.dog .heart{min-height:44px;min-width:44px;padding:0;font-size:22px;border-radius:999px;background:var(--soft)}
+.dog .heart[aria-pressed=true]{background:var(--accent);color:#fff}
+.msg{text-align:center;font-family:"Jua";font-size:20px;padding:40px 0}
+</style>
+<main>
+  <div class="controls">
+    <button id="draw">🐶 강아지 뽑기</button>
+    <div class="seg" role="group" aria-label="한 번에 뽑을 수">
+      <button data-n="1" aria-pressed="true">1장</button>
+      <button data-n="3" aria-pressed="false">3장</button>
+      <button data-n="6" aria-pressed="false">6장</button>
+    </div>
+    <select id="breed" aria-label="견종 선택">
+      <option value="">모든 견종 (랜덤)</option>
+    </select>
+  </div>
+  <div id="grid" class="one"><p class="msg">강아지를 불러오는 중…</p></div>
+</main>
+
+<style>
+#favs{background:var(--ink);color:var(--bg);padding:28px 0 40px}
+#favs .in{max-width:1100px;margin:0 auto;padding:0 16px}
+#favs h2{font-size:32px;font-weight:400;margin:0 0 4px}
+#favs .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#clearFavs{background:transparent;color:var(--bg);border-color:var(--bg)}
+#favList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px;margin-top:16px}
+#favList figure{margin:0;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#333}
+#favList img{width:100%;height:100%;object-fit:cover;display:block}
+#favList figcaption{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;background:rgba(0,0,0,.55);color:#fff;font-size:13px}
+#favList .x{position:absolute;top:6px;right:6px;min-height:36px;min-width:36px;padding:0;border-radius:999px;font-size:16px}
+#favEmpty{opacity:.8}
+footer{background:var(--ink);color:var(--bg);text-align:center;font-size:13px;padding:0 16px 24px;opacity:.8}
+footer a{color:var(--bg)}
+</style>
+<section id="favs">
+  <div class="in">
+    <div class="top">
+      <h2>♥ 내가 찜한 강아지</h2>
+      <button id="clearFavs">전체 삭제</button>
+    </div>
+    <p id="favEmpty">하트를 누르면 여기에 모여요. 이 브라우저에 저장돼요.</p>
+    <div id="favList"></div>
+  </div>
+</section>
+<footer>사진 출처: <a href="https://dog.ceo/dog-api/" target="_blank" rel="noopener">Dog CEO API</a></footer>
+
+<script>
+{
+  const API = "https://dog.ceo/api";
+  const $ = s => document.querySelector(s);
+  const grid = $("#grid"), drawBtn = $("#draw"), breedSel = $("#breed");
+  let count = 1;
+  let breedNames = {}; // "hound/afghan" -> "아프간 하운드" 같은 표시 이름 (영문 그대로 사용)
+
+  // 찜 목록: localStorage 실패해도 동작하도록
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem("dogFavs") || "[]"); } catch (e) { favs = []; }
+  const saveFavs = () => { try { localStorage.setItem("dogFavs", JSON.stringify(favs)); } catch (e) {} };
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // 사진 주소에서 견종 이름 뽑기: .../breeds/hound-afghan/xxx.jpg -> "Afghan Hound"
+  function breedFromUrl(url) {
+    const m = url.match(/breeds\/([^/]+)\//);
+    if (!m) return "강아지";
+    const [main, sub] = m[1].split("-");
+    return sub ? `${cap(sub)} ${cap(main)}` : cap(main);
+  }
+
+  // 견종 목록 불러오기
+  async function loadBreeds() {
+    try {
+      const res = await fetch(`${API}/breeds/list/all`);
+      const data = await res.json();
+      const opts = [];
+      for (const [main, subs] of Object.entries(data.message)) {
+        opts.push([main, cap(main)]);
+        for (const sub of subs) opts.push([`${main}/${sub}`, `　└ ${cap(sub)} ${cap(main)}`]);
+      }
+      breedSel.insertAdjacentHTML("beforeend",
+        opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""));
+    } catch (e) {
+      console.warn("견종 목록을 불러오지 못했어요", e);
+    }
+  }
+
+  // 강아지 사진 뽑기
+  async function draw() {
+    drawBtn.disabled = true;
+    const breed = breedSel.value;
+    const url = breed
+      ? `${API}/breed/${breed}/images/random/${count}`
+      : `${API}/breeds/image/random/${count}`;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status !== "success") throw new Error(data.message);
+      const imgs = Array.isArray(data.message) ? data.message : [data.message];
+      render(imgs);
+    } catch (e) {
+      grid.innerHTML = `<p class="msg">앗, 강아지를 못 불러왔어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>`;
+    } finally {
+      drawBtn.disabled = false;
+    }
+  }
+
+  function render(imgs) {
+    grid.className = imgs.length === 1 ? "one" : "";
+    grid.innerHTML = imgs.map(src => {
+      const liked = favs.some(f => f.src === src);
+      return `<article class="dog">
+        <div class="ph"><img src="${esc(src)}" alt="${esc(breedFromUrl(src))} 사진" loading="lazy"></div>
+        <div class="row">
+          <span class="name">${esc(breedFromUrl(src))}</span>
+          <button class="heart" data-src="${esc(src)}" aria-pressed="${liked}" aria-label="찜하기">♥</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  function renderFavs() {
+    $("#favCount").textContent = `♥ ${favs.length}`;
+    $("#favEmpty").hidden = favs.length > 0;
+    $("#clearFavs").hidden = favs.length === 0;
+    $("#favList").innerHTML = favs.map(f => `<figure>
+        <img src="${esc(f.src)}" alt="${esc(f.name)} 사진" loading="lazy">
+        <figcaption>${esc(f.name)}</figcaption>
+        <button class="x" data-src="${esc(f.src)}" aria-label="찜 해제">✕</button>
+      </figure>`).join("");
+  }
+
+  function toggleFav(src) {
+    const i = favs.findIndex(f => f.src === src);
+    if (i >= 0) favs.splice(i, 1);
+    else favs.unshift({ src, name: breedFromUrl(src) });
+    saveFavs();
+    renderFavs();
+    document.querySelectorAll(".heart").forEach(b => {
+      b.setAttribute("aria-pressed", favs.some(f => f.src === b.dataset.src));
+    });
+  }
+
+  // 이벤트 연결
+  drawBtn.addEventListener("click", draw);
+  breedSel.addEventListener("change", draw);
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    count = Number(b.dataset.n);
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    draw();
+  }));
+  grid.addEventListener("click", e => {
+    const h = e.target.closest(".heart");
+    if (h) toggleFav(h.dataset.src);
+  });
+  $("#favList").addEventListener("click", e => {
+    const x = e.target.closest(".x");
+    if (x) toggleFav(x.dataset.src);
+  });
+  $("#clearFavs").addEventListener("click", () => { favs = []; saveFavs(); renderFavs(); });
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && e.target === document.body) { e.preventDefault(); draw(); }
+  });
+
+  renderFavs();
+  loadBreeds();
+  draw();
+}
+</script>
+</body>
+</html>
